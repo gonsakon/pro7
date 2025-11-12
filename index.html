@@ -5,42 +5,232 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>妙麗年齡計算機</title>
-    <link rel="icon" type="image/png" href="/icon.png">
-    <link rel="apple-touch-icon" href="/icon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/icon.png">
+    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="apple-touch-icon" href="./icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .icon-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            object-fit: cover;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            margin-top: 15px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #888;
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hint::before {
+            content: '💡';
+            font-size: 18px;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            text-align: center;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result::before {
+            content: '';
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 80px;
+            height: 80px;
+            background: url('./icon.png') no-repeat center;
+            background-size: contain;
+            opacity: 0.2;
+            transform: rotate(-15deg);
+        }
+
+        .result strong {
+            color: #d63031;
+            font-size: 20px;
+        }
+    </style>
 </head>
 
 <body>
-    <h1>📝 小小記事本（localStorage 範例）</h1>
+    <div class="container">
+        <div class="header">
+            <img src="./icon.png" alt="妙麗" class="icon-img">
+            <h1>🐶 妙麗歲數計算機</h1>
+        </div>
+        <label for="birthday">
+            妙麗的出生日期：
+            <input type="date" id="birthday" />
+        </label>
+        <button id="calc-btn">🎉 開始計算</button>
 
-    <p>請輸入一些文字，按下「儲存」，再試試看重新整理頁面：</p>
+        <p class="hint">輸入日期後按下按鈕，再重新整理頁面，生日欄位會自動帶回上次的值。</p>
 
-    <input id="note-input" type="text" placeholder="想記住的文字" style="width: 280px;">
-    <button id="save-btn">儲存</button>
-
-    <p id="display">目前還沒有儲存任何文字。</p>
+        <div id="result" class="result">
+            請先選擇妙麗的生日，再按下「開始計算」。
+        </div>
+    </div>
 
     <script>
-        const KEY = 'my-note';
-        const input = document.getElementById('note-input');
-        const saveBtn = document.getElementById('save-btn');
-        const display = document.getElementById('display');
+        const birthdayInput = document.getElementById('birthday');
+        const calcBtn = document.getElementById('calc-btn');
+        const resultDiv = document.getElementById('result');
 
-        // 第一次進來頁面時，先試著把舊資料拿出來
-        const saved = localStorage.getItem(KEY);
-        if (saved) {
-            input.value = saved;
-            display.textContent = '目前儲存的文字：' + saved;
+        const BIRTHDAY_KEY = 'meowli-birthday';
+
+        function calcDogYears(birthDate, now) {
+            const diffMs = now - birthDate;
+            const yearMs = 1000 * 60 * 60 * 24 * 365.25;
+            return diffMs / yearMs;
         }
 
-        // 按下儲存，就把文字存進 localStorage
-        saveBtn.addEventListener('click', function () {
-            const text = input.value;
-            localStorage.setItem(KEY, text);
-            display.textContent = text
-                ? '目前儲存的文字：' + text
-                : '目前還沒有儲存任何文字。';
-        });
+        // 計算並顯示年齡的函數
+        function calculateAndDisplay() {
+            if (!birthdayInput.value) {
+                resultDiv.textContent = '請先選擇妙麗的生日，再按下「開始計算」。';
+                return;
+            }
+
+            // 把生日存到 localStorage
+            localStorage.setItem(BIRTHDAY_KEY, birthdayInput.value);
+
+            const birthDate = new Date(birthdayInput.value);
+            const today = new Date();
+
+            if (birthDate > today) {
+                resultDiv.textContent = '出生日期不能晚於今天～';
+                return;
+            }
+
+            const dogYears = calcDogYears(birthDate, today);
+            const humanYears = dogYears * 7;
+
+            resultDiv.innerHTML = `
+            妙麗現在大約 <strong>${dogYears.toFixed(1)}</strong> 歲狗年齡，<br>
+            換算成人類年齡大約是 <strong>${humanYears.toFixed(1)}</strong> 歲。
+          `;
+        }
+
+        // 第一次載入頁面時，試著從 localStorage 讀回妙麗的生日
+        const savedBirthday = localStorage.getItem(BIRTHDAY_KEY);
+        if (savedBirthday) {
+            birthdayInput.value = savedBirthday;
+            // 自動計算並顯示
+            calculateAndDisplay();
+        }
+
+        // 按鈕點擊事件
+        calcBtn.addEventListener('click', calculateAndDisplay);
+
+        // 當日期改變時也自動計算
+        birthdayInput.addEventListener('change', calculateAndDisplay);
     </script>
 </body>
 
